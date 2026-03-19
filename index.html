@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hamster Audio Lab</title>
+  <meta name="theme-color" content="#7d97d9" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg1: #5f7fb5;
+      --bg2: #8ea7d6;
+      --bg3: #dce7ff;
+      --panel: rgba(255,255,255,0.16);
+      --card: rgba(255,255,255,0.92);
+      --line: rgba(46, 56, 87, 0.12);
+      --text: #2d3550;
+      --muted: #73819d;
+      --accent: #f5c76a;
+      --accent2: #7ea0ea;
+      --good: #6dc7a0;
+      --shadow: 0 22px 50px rgba(26, 40, 77, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.22), transparent 30%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 52%, var(--bg3) 100%);
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .appShell {
+      width: 100%;
+      max-width: 470px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(16px);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .top {
+      color: white;
+      padding: 18px 18px 12px;
+    }
+
+    .mini {
+      font-size: 12px;
+      opacity: 0.88;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .titleRow {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .topBadge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .content {
+      background: #f8fbff;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 16px;
+    }
+
+    .glassCard, .panelCard {
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,249,255,0.96));
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 14px 24px rgba(53, 76, 120, 0.06);
+    }
+
+    .hero {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -44px;
+      top: -48px;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: rgba(245, 199, 106, 0.16);
+    }
+
+    .heroRow {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .albumArt {
+      width: 132px;
+      height: 132px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #8ba7e4, #6f8ed7 58%, #5d79bf);
+      position: relative;
+      box-shadow: 0 18px 28px rgba(77, 106, 172, 0.25);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .albumGlow {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 50%;
+      top: -18px;
+      right: -12px;
+    }
+
+    .hamsterFace {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ear, .glasses, .eye, .nose, .cheek, .paw, .musicNote {
+      position: absolute;
+    }
+
+    .ear {
+      width: 30px;
+      height: 30px;
+      background: #f1bb65;
+      border-radius: 50%;
+      top: 16px;
+    }
+
+    .ear::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: #ffd7c8;
+    }
+
+    .ear.left { left: 20px; }
+    .ear.right { right: 20px; }
+
+    .faceBase {
+      position: absolute;
+      width: 76px;
+      height: 72px;
+      left: 28px;
+      top: 28px;
+      background: #f6d08a;
+      border-radius: 50% 50% 46% 46%;
+    }
+
+    .glasses {
+      width: 22px;
+      height: 18px;
+      border: 4px solid #33405b;
+      border-radius: 50%;
+      top: 44px;
+    }
+
+    .glasses.left { left: 30px; }
+    .glasses.right { right: 30px; }
+
+    .bridge {
+      position: absolute;
+      width: 12px;
+      height: 4px;
+      top: 51px;
+      left: 60px;
+      background: #33405b;
+      border-radius: 999px;
+    }
+
+    .eye {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #25304a;
+      top: 50px;
+    }
+
+    .eye.left { left: 38px; }
+    .eye.right { right: 38px; }
+
+    .nose {
+      width: 14px;
+      height: 9px;
+      border-radius: 50% 50% 60% 60%;
+      background: #ff9f8e;
+      top: 66px;
+      left: 59px;
+    }
+
+    .cheek {
+      width: 11px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 175, 175, 0.55);
+      top: 68px;
+    }
+
+    .cheek.left { left: 30px; }
+    .cheek.right { right: 30px; }
+
+    .paw {
+      width: 18px;
+      height: 20px;
+      background: #f8d899;
+      border-radius: 50%;
+      bottom: 20px;
+    }
+
+    .paw.left { left: 28px; transform: rotate(20deg); }
+    .paw.right { right: 28px; transform: rotate(-20deg); }
+
+    .musicNote {
+      right: 12px;
+      top: 14px;
+      font-size: 20px;
+      color: white;
+      opacity: 0.95;
+      animation: floaty 1.8s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .albumText {
+      min-width: 0;
+    }
+
+    .trackChip {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #edf3ff;
+      color: #5471a7;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .heroTitle {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .heroDesc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .miniPlayer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(125, 151, 217, 0.08);
+      border: 1px solid rgba(125, 151, 217, 0.14);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+
+    .disc {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #233252 12%, #10172a 16%, #313f63 28%, #0d1426 64%, #27324e 100%);
+      position: relative;
+      animation: spin 5s linear infinite;
+      animation-play-state: paused;
+      flex-shrink: 0;
+    }
+
+    .disc.playing { animation-play-state: running; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .miniPlayerMeta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .miniPlayerMeta strong, .miniPlayerMeta span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .miniPlayerMeta strong {
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .miniPlayerMeta span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .miniPill {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section { margin-top: 14px; }
+
+    .panelCard { padding: 16px; }
+
+    .sectionLabel {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .dropZone {
+      border: 2px dashed #b9c9eb;
+      background: #f5f9ff;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .dropZone.dragover {
+      border-color: #7ea0ea;
+      background: #edf3ff;
+      transform: translateY(-1px);
+    }
+
+    .dropZone strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .dropZone span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    input[type="file"] { display: none; }
+
+    .fileCard {
+      display: none;
+      margin-top: 10px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .fileTitle {
+      font-weight: 800;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .fileMeta { color: var(--muted); font-size: 13px; }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    select, .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font: inherit;
+    }
+
+    select {
+      background: white;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 700;
+      outline: none;
+    }
+
+    .actionRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      cursor: pointer;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .primary {
+      background: linear-gradient(180deg, #7ea0ea, #6d8ed7);
+      color: white;
+      box-shadow: 0 10px 18px rgba(87, 118, 196, 0.24);
+    }
+
+    .soft {
+      background: #edf3ff;
+      color: #506a9a;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .progressWrap, .logBox, .resultBox { display: none; }
+
+    .progressWrap { margin-top: 14px; }
+
+    .progressTop {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e7eefb;
+    }
+
+    .fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #7ed5a4, #6bbbe6);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .logBox {
+      margin-top: 12px;
+      background: #1e2741;
+      color: #d9e2f8;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .resultBox {
+      margin-top: 14px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    .resultHead {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .resultArt {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #8ba7e4, #6f8ed7 58%, #5d79bf);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 12px 20px rgba(77, 106, 172, 0.24);
+    }
+
+    .resultInfo { min-width: 0; }
+
+    .resultInfo strong, .resultInfo span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .resultInfo strong {
+      font-size: 17px;
+      margin-bottom: 5px;
+    }
+
+    .resultInfo span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    audio {
+      width: 100%;
+      margin: 6px 0 12px;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff9eb;
+      border: 1px solid rgba(245, 199, 106, 0.42);
+      color: #74551c;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 430px) {
+      .heroRow { grid-template-columns: 1fr; }
+      .albumArt { margin: 0 auto; }
+      .options, .actionRow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="appShell">
+    <div class="top">
+      <div class="mini">LOCAL FILE ONLY · ALBUM ART EDITION</div>
+      <div class="titleRow">
+        <h1>Hamster<br>Audio Lab</h1>
+        <div class="topBadge">🎵 MP3</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <section class="glassCard hero">
+        <div class="heroRow">
+          <div class="albumArt">
+            <div class="albumGlow"></div>
+            <div class="hamsterFace">
+              <div class="ear left"></div>
+              <div class="ear right"></div>
+              <div class="faceBase"></div>
+              <div class="glasses left"></div>
+              <div class="glasses right"></div>
+              <div class="bridge"></div>
+              <div class="eye left"></div>
+              <div class="eye right"></div>
+              <div class="nose"></div>
+              <div class="cheek left"></div>
+              <div class="cheek right"></div>
+              <div class="paw left"></div>
+              <div class="paw right"></div>
+              <div class="musicNote">♪</div>
+            </div>
+          </div>
+          <div class="albumText">
+            <div class="trackChip">HAMSTER STUDIO</div>
+            <div class="heroTitle">앨범아트 감성으로 음원만 쏙 추출</div>
+            <div class="heroDesc">직접 가진 영상/오디오 파일을 넣으면 브라우저 안에서 MP3로 바꿔줘. 링크 다운로드 기능은 없고, 로컬 파일만 가능해.</div>
+            <div class="miniPlayer">
+              <div class="disc" id="disc"></div>
+              <div class="miniPlayerMeta">
+                <strong id="nowPlayingTitle">No Track Selected</strong>
+                <span id="nowPlayingSub">Drop your local file</span>
+              </div>
+              <div class="miniPill" id="miniTag">READY</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section panelCard">
+        <div class="sectionLabel">파일 넣기</div>
+        <label class="dropZone" id="dropZone" for="fileInput">
+          <strong>파일 선택 또는 끌어다 놓기</strong>
+          <span>mp4, mov, webm, m4a, wav, mp3 등<br>직접 가진 파일만 넣어줘</span>
+        </label>
+        <input id="fileInput" type="file" accept="video/*,audio/*" />
+
+        <div class="fileCard" id="fileCard">
+          <div class="fileTitle" id="fileTitle">-</div>
+          <div class="fileMeta" id="fileMeta">-</div>
+        </div>
+
+        <div class="options">
+          <select id="bitrateSelect">
+            <option value="128k">128 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="320k">320 kbps</option>
+          </select>
+          <select id="sampleRateSelect">
+            <option value="44100" selected>44.1 kHz</option>
+            <option value="48000">48 kHz</option>
+          </select>
+        </div>
+
+        <div class="actionRow">
+          <button class="btn primary" id="convertBtn" disabled>MP3 추출 시작</button>
+          <button class="btn soft" id="clearBtn">파일 비우기</button>
+        </div>
+
+        <div class="progressWrap" id="progressWrap">
+          <div class="progressTop">
+            <span id="statusText">준비 중</span>
+            <span id="percentText">0%</span>
+          </div>
+          <div class="bar"><div class="fill" id="progressFill"></div></div>
+        </div>
+
+        <div class="logBox" id="logBox"></div>
+
+        <div class="resultBox" id="resultBox">
+          <div class="resultHead">
+            <div class="resultArt">
+              <div class="albumGlow"></div>
+              <div class="hamsterFace">
+                <div class="ear left"></div>
+                <div class="ear right"></div>
+                <div class="faceBase"></div>
+                <div class="glasses left"></div>
+                <div class="glasses right"></div>
+                <div class="bridge"></div>
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="nose"></div>
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+                <div class="paw left"></div>
+                <div class="paw right"></div>
+                <div class="musicNote">♪</div>
+              </div>
+            </div>
+            <div class="resultInfo">
+              <strong id="resultName">변환 완료</strong>
+              <span id="resultMeta">audio.mp3</span>
+            </div>
+          </div>
+          <audio id="audioPreview" controls></audio>
+          <div class="actionRow">
+            <a id="downloadLink" class="btn primary" download="audio.mp3">MP3 다운로드</a>
+            <button class="btn soft" id="againBtn">다른 파일 변환</button>
+          </div>
+        </div>
+
+        <div class="notice">첫 실행 때는 변환 엔진 로딩 때문에 조금 걸릴 수 있어. 파일이 너무 크면 모바일에서는 느리거나 메모리 부족이 날 수 있어서 긴 영상은 데스크톱 브라우저에서 쓰는 게 더 안정적이야.</div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+    import { fetchFile, toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileCard = document.getElementById('fileCard');
+    const fileTitle = document.getElementById('fileTitle');
+    const fileMeta = document.getElementById('fileMeta');
+    const bitrateSelect = document.getElementById('bitrateSelect');
+    const sampleRateSelect = document.getElementById('sampleRateSelect');
+    const convertBtn = document.getElementById('convertBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const percentText = document.getElementById('percentText');
+    const statusText = document.getElementById('statusText');
+    const logBox = document.getElementById('logBox');
+    const resultBox = document.getElementById('resultBox');
+    const resultName = document.getElementById('resultName');
+    const resultMeta = document.getElementById('resultMeta');
+    const downloadLink = document.getElementById('downloadLink');
+    const audioPreview = document.getElementById('audioPreview');
+    const againBtn = document.getElementById('againBtn');
+    const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+    const nowPlayingSub = document.getElementById('nowPlayingSub');
+    const miniTag = document.getElementById('miniTag');
+    const disc = document.getElementById('disc');
+
+    let selectedFile = null;
+    let ffmpeg = null;
+    let ffmpegLoaded = false;
+    let currentBlobUrl = null;
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return '-';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0;
+      let value = bytes;
+      while (value >= 1024 && i < units.length - 1) {
+        value /= 1024;
+        i++;
+      }
+      return `${value.toFixed(value >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function baseName(name) {
+      return (name || 'track').replace(/\.[^.]+$/, '');
+    }
+
+    function setNowPlaying(title, subtitle, tag = 'READY') {
+      nowPlayingTitle.textContent = title;
+      nowPlayingSub.textContent = subtitle;
+      miniTag.textContent = tag;
+    }
+
+    function setStatus(text, percent = null) {
+      progressWrap.style.display = 'block';
+      statusText.textContent = text;
+      if (percent !== null) {
+        const safe = Math.max(0, Math.min(100, percent));
+        progressFill.style.width = `${safe}%`;
+        percentText.textContent = `${Math.round(safe)}%`;
+      }
+    }
+
+    function addLog(text) {
+      logBox.style.display = 'block';
+      logBox.textContent += text + '\n';
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function resetProgress() {
+      progressWrap.style.display = 'none';
+      progressFill.style.width = '0%';
+      percentText.textContent = '0%';
+      statusText.textContent = '준비 중';
+      logBox.style.display = 'none';
+      logBox.textContent = '';
+    }
+
+    function clearResult() {
+      resultBox.style.display = 'none';
+      audioPreview.pause();
+      audioPreview.removeAttribute('src');
+      disc.classList.remove('playing');
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = null;
+      }
+    }
+
+    function setFile(file) {
+      selectedFile = file;
+      clearResult();
+      resetProgress();
+      if (!file) {
+        fileCard.style.display = 'none';
+        convertBtn.disabled = true;
+        setNowPlaying('No Track Selected', 'Drop your local file', 'READY');
+        return;
+      }
+      fileCard.style.display = 'block';
+      fileTitle.textContent = file.name;
+      fileMeta.textContent = `${file.type || '알 수 없는 형식'} · ${formatBytes(file.size)}`;
+      setNowPlaying(baseName(file.name), file.type || 'local media file', 'LOADED');
+      convertBtn.disabled = false;
+    }
+
+    async function loadFFmpeg() {
+      if (ffmpegLoaded) return;
+      setStatus('변환 엔진 불러오는 중', 8);
+      addLog('FFmpeg 엔진 로딩 시작...');
+
+      ffmpeg = new FFmpeg();
+      ffmpeg.on('log', ({ message }) => addLog(message));
+      ffmpeg.on('progress', ({ progress }) => {
+        const percent = 15 + progress * 80;
+        setStatus('변환 중', percent);
+      });
+
+      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+      const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript');
+      const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm');
+
+      await ffmpeg.load({ coreURL, wasmURL });
+      ffmpegLoaded = true;
+      setStatus('엔진 로딩 완료', 15);
+      addLog('FFmpeg 엔진 로딩 완료');
+    }
+
+    async function convertToMp3() {
+      if (!selectedFile) return;
+
+      convertBtn.disabled = true;
+      clearBtn.disabled = true;
+      clearResult();
+      resetProgress();
+      setNowPlaying(baseName(selectedFile.name), 'extracting audio...', 'WORKING');
+
+      try {
+        await loadFFmpeg();
+
+        const inputExt = (selectedFile.name.split('.').pop() || 'bin').toLowerCase();
+        const inputName = `input.${inputExt}`;
+        const outputName = 'output.mp3';
+        const bitrate = bitrateSelect.value;
+        const sampleRate = sampleRateSelect.value;
+
+        setStatus('파일 준비 중', 18);
+        addLog(`입력 파일: ${selectedFile.name}`);
+        addLog(`옵션: ${bitrate}, ${sampleRate}Hz`);
+
+        try { await ffmpeg.deleteFile(inputName); } catch {}
+        try { await ffmpeg.deleteFile(outputName); } catch {}
+
+        await ffmpeg.writeFile(inputName, await fetchFile(selectedFile));
+        setStatus('MP3 추출 중', 24);
+
+        await ffmpeg.exec([
+          '-i', inputName,
+          '-vn',
+          '-ar', sampleRate,
+          '-b:a', bitrate,
+          '-ac', '2',
+          outputName
+        ]);
+
+        setStatus('결과 불러오는 중', 96);
+        const data = await ffmpeg.readFile(outputName);
+        const mp3Blob = new Blob([data.buffer], { type: 'audio/mpeg' });
+        currentBlobUrl = URL.createObjectURL(mp3Blob);
+
+        const outputFileName = `${baseName(selectedFile.name)}.mp3`;
+        resultName.textContent = baseName(selectedFile.name);
+        resultMeta.textContent = `${outputFileName} · ${formatBytes(mp3Blob.size)}`;
+        audioPreview.src = currentBlobUrl;
+        downloadLink.href = currentBlobUrl;
+        downloadLink.download = outputFileName;
+        resultBox.style.display = 'block';
+        setStatus('완료', 100);
+        setNowPlaying(baseName(selectedFile.name), 'MP3 ready to download', 'DONE');
+        addLog('변환 완료!');
+      } catch (error) {
+        console.error(error);
+        setStatus('오류 발생', 100);
+        setNowPlaying(baseName(selectedFile.name), 'conversion failed', 'ERROR');
+        addLog(`오류: ${error?.message || error}`);
+        alert('변환 중 문제가 생겼어. 파일 형식이 특이하거나 너무 커서 실패했을 수 있어. 다른 파일로 다시 해봐!');
+      } finally {
+        convertBtn.disabled = !selectedFile;
+        clearBtn.disabled = false;
+      }
+    }
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files?.[0];
+      if (file) setFile(file);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) setFile(file);
+    });
+
+    convertBtn.addEventListener('click', convertToMp3);
+
+    clearBtn.addEventListener('click', () => {
+      fileInput.value = '';
+      setFile(null);
+    });
+
+    againBtn.addEventListener('click', () => {
+      fileInput.value = '';
+      setFile(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    audioPreview.addEventListener('play', () => disc.classList.add('playing'));
+    audioPreview.addEventListener('pause', () => disc.classList.remove('playing'));
+    audioPreview.addEventListener('ended', () => disc.classList.remove('playing'));
+
+    setNowPlaying('No Track Selected', 'Drop your local file', 'READY');
+  </script>
+</body>
+</html>
